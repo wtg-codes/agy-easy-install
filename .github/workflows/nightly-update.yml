@@ -12,7 +12,7 @@ jobs:
   update-url:
     permissions:
       contents: write
-    runs-on: [self-hosted, Linux, ARM64, dgx-spark, agy-easy-install]
+    runs-on: ${{ vars.AGY_EASY_INSTALL_SELF_HOSTED == 'true' && fromJSON('["self-hosted","Linux","ARM64","dgx-spark","agy-easy-install"]') || 'ubuntu-24.04' }}
     env:
       LATEST_URL: ''
       NEW_SHA: ''
