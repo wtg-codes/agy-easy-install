@@ -67,7 +67,7 @@ All phases (0–7) are complete and validated by the 102-gate test suite.
 | 3 | Pipeline Fixes | 12 | ✅ Complete |
 | 4 | Docs & Polish | 17 | ✅ Complete |
 | 5 | Bundler & Tooling | 14 | ✅ Complete |
-| 6 | Jules CLI & Bootstrapping | 19 | ✅ Complete |
+| 6 | Bootstrapping & agy-box Sandbox Integration | 14 | ✅ Complete |
 | 7 | IDE Extensions Support | 17 | ✅ Complete |
 | **Total** | | **107** | ✅ All passing |
 
@@ -126,14 +126,11 @@ bash tests/run_gates.sh --phase 7
 - Screenshot PNGs: `main_menu`, `install_submenu`, `cleanup_submenu`
 - `AGENTS.md` documents `src/`
 
-### Phase 6 — Jules CLI & Bootstrapping (19 gates)
+### Phase 6 — Bootstrapping & agy-box Sandbox Integration (14 gates)
 - Syntax validation (`bash -n`) and `shellcheck` clean
-- CLI flags: `--install-jules`, `--install-sandbox`, `--install-agy-box` with comprehensive `--help` output
-- Jules configuration constants (`DEFAULT_JULES_VERSION`)
-- Dependency bootstrapping functions: `ensure_brew()`, `ensure_node()`, `install_jules()`
-- Health check verification integration for Google Jules CLI
-- Sandbox mock support for `@google/jules` npm package and `jules_menu`
-- `agy-box` v0.6.0 multi-arch container orchestration (`DEFAULT_AGY_BOX_VERSION`, `install_agy_box()`, `uninstall_agy_box()`)
+- CLI flags: `--install-sandbox`, `--install-agy-box` with comprehensive `--help` output (deprecated `--install-jules` retired)
+- Dependency bootstrapping functions: `ensure_brew()`, `ensure_node()`
+- `agy-box` multi-arch container orchestration (`DEFAULT_AGY_BOX_VERSION`, `install_agy_box()`, `uninstall_agy_box()`)
 - `versions.json` entry and tracking for `agy-box` releases
 
 ### Phase 7 — IDE Extensions Support (17 gates)

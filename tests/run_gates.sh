@@ -195,10 +195,10 @@ gate_5() {
 }
 
 # =============================================================================
-# Phase 6 — Jules CLI & Bootstrapping
+# Phase 6 — Bootstrapping & agy-box Sandbox Integration
 # =============================================================================
 gate_6() {
-    echo -e "\n${CYAN}${BOLD}=== Phase 6 Gate: Jules CLI & Bootstrapping ===${RESET}"
+    echo -e "\n${CYAN}${BOLD}=== Phase 6 Gate: Bootstrapping & agy-box Sandbox Integration ===${RESET}"
 
     local SCRIPT="antigravity-manager.sh"
 
@@ -209,22 +209,14 @@ gate_6() {
     check "6.G1  Bash syntax valid"            "bash -n $SCRIPT"
     check "6.G2  Shellcheck clean"             "shellcheck -e SC1091,SC2162 $SCRIPT"
 
-    # CLI flag updates
-    check "6.G3  --install-jules flag exists"   "grep -q -- '--install-jules' $SCRIPT"
-    check "6.G4  --help lists --install-jules"  "bash $SCRIPT --help 2>&1 | grep -- '--install-jules' >/dev/null"
-    check "6.G5  Jules config exists"           "grep -q 'DEFAULT_JULES_VERSION' $SCRIPT"
+    # Deprecated Jules CLI removed
+    check "6.G3  --install-jules flag absent"  "! grep -q -- '--install-jules' $SCRIPT"
+    check "6.G4  install_jules() absent"       "! grep -q 'install_jules()' $SCRIPT"
+    check "6.G5  No @google/jules in src/"     "! grep -rq '@google/jules' src/"
 
     # Functions exist
     check "6.G6  ensure_brew() exists"          "grep -q 'ensure_brew()' $SCRIPT"
     check "6.G7  ensure_node() exists"          "grep -q 'ensure_node()' $SCRIPT"
-    check "6.G8  install_jules() exists"        "grep -q 'install_jules()' $SCRIPT"
-
-    # Health check items
-    check "6.G9  Jules in health check"         "grep -q 'Google Jules CLI' src/50_health.sh"
-
-    # Sandbox/mock updates
-    check "6.G10 Sandbox has jules_menu"        "grep -q 'jules_menu' src/99_main.sh"
-    check "6.G11 Sandbox mocks Jules package"   "grep -q '@google/jules' src/40_ui.sh"
 
     # agy-box Sandbox Integration
     check "6.G12 --install-sandbox flag exists" "grep -q -- '--install-sandbox' $SCRIPT"
@@ -304,7 +296,7 @@ usage() {
     echo "  --phase 3     Run Phase 3 gate (Pipeline Fixes)"
     echo "  --phase 4     Run Phase 4 gate (Docs & Polish)"
     echo "  --phase 5     Run Phase 5 gate (Bundler & Tooling)"
-    echo "  --phase 6     Run Phase 6 gate (Jules CLI & Bootstrapping)"
+    echo "  --phase 6     Run Phase 6 gate (Bootstrapping & agy-box Sandbox)"
     echo "  --phase 7     Run Phase 7 gate (IDE Extensions Support)"
     echo "  --phase all   Run all gates sequentially"
     exit 1

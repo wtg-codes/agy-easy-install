@@ -11,7 +11,7 @@ We implement a single-script bundling architecture. The codebase is modularized 
 - `00_config.sh`: Global configuration constants, environment variables, ANSI color definitions, and release fallbacks.
 - `10_utils.sh`: Exit handler trap, error logging, and the `gum` TUI bootstrap helper.
 - `20_platform.sh`: OS detection (macOS vs. Linux vs. Crostini vs. WSL2), path configuration, and launcher registration.
-- `30_installers.sh`: Installation functions for Homebrew, package repositories (APT/DNF), official precompiled binary tarballs/DMGs/EXEs, and dependency installers (podman, distrobox, jules, agy-box).
+- `30_installers.sh`: Installation functions for Homebrew, package repositories (APT/DNF), official precompiled binary tarballs/DMGs/EXEs, and dependency installers (podman, distrobox, agy-box).
 - `40_ui.sh`: Dynamic user interface elements, menus, headers, and interactive confirmations.
 - `50_health.sh`: Verification script to check dependencies and log results.
 - `99_main.sh`: Main CLI dispatcher, parameter parser, automatic/non-interactive installer, and sandbox/TUI loops.

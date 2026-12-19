@@ -23,7 +23,6 @@ DEFAULT_AGY_VERSION="2.42.0"
 DEFAULT_IDE_VERSION="2.10.0"
 DEFAULT_CLI_VERSION="1.6.1"
 DEFAULT_SDK_VERSION="0.1.24"
-DEFAULT_JULES_VERSION="latest"
 DEFAULT_AGY_BOX_VERSION="v0.8.0"
 DEFAULT_AGY_BOX_SHA256="7f4d64913cb9bb68000f549bdf8afcc21c9fdeb9dd77eec9926faa1fd086ae5b"
 GUM_0_17_0_LINUX_X86_64_SHA256="69ee169bd6387331928864e94d47ed01ef649fbfe875baed1bbf27b5377a6fdb"
@@ -1525,10 +1524,7 @@ do_remove() {
     uninstall_agy_box || true
 
     # Remove CLI and other shared files
-    rm -f "$BIN_DIR/agy" "$BIN_DIR/jules"
-    if command -v npm >/dev/null 2>&1; then
-        npm uninstall -g @google/jules >/dev/null 2>&1 || sudo npm uninstall -g @google/jules >/dev/null 2>&1 || true
-    fi
+    rm -f "$BIN_DIR/agy"
 
     # Remove Google Antigravity (Binary/Tarball)
     rm -rf "$APP_DIR" "$BIN_DIR/antigravity" "$DESKTOP_FILE_SYS" "$DESKTOP_FILE_USER" \
@@ -1908,7 +1904,7 @@ ensure_node() {
         return 0
     fi
     
-    log_warn "Node.js & NPM are required to install Jules CLI."
+    log_warn "Node.js & NPM are required for NPM-based tools."
     local install_now=true
     if [ "$AUTO" -eq 0 ] && command -v gum >/dev/null 2>&1; then
         if ! gum confirm "Would you like the installer to set up Node.js and NPM now?"; then
@@ -1922,7 +1918,7 @@ ensure_node() {
     fi
     
     if [ "$install_now" = false ]; then
-        log_error "Node.js installation declined. Cannot proceed with Jules CLI installation."
+        log_error "Node.js installation declined. Cannot proceed with NPM installation."
         exit 1
     fi
     
@@ -2045,53 +2041,6 @@ ensure_node() {
     fi
     
     log_info "${C_GREEN}✅ Standalone Node.js and NPM setup complete!${C_RESET}"
-}
-
-install_jules() {
-    local target_version="${1:-$DEFAULT_JULES_VERSION}"
-    JSON_METHOD="jules"
-    log_info "${C_MAG}🚀 Installing Google Jules CLI...${C_RESET}"
-    
-    ensure_node
-    
-    local pkg="@google/jules"
-    if [ -n "$target_version" ] && [ "$target_version" != "latest" ]; then
-        pkg="@google/jules@$target_version"
-    fi
-    
-    log_info "${C_BLUE}📦 Installing package '$pkg' via npm...${C_RESET}"
-    
-    local install_ok=false
-    if [ "$JSON_OUT" -eq 1 ] || [ "$QUIET" -eq 1 ]; then
-        if run_cmd npm install -g "$pkg" 2>/dev/null; then
-            install_ok=true
-        elif command -v sudo >/dev/null 2>&1 && run_cmd sudo npm install -g "$pkg"; then
-            install_ok=true
-        fi
-    else
-        if npm install -g "$pkg"; then
-            install_ok=true
-        elif command -v sudo >/dev/null 2>&1; then
-            log_warn "Permission denied. Retrying with sudo..."
-            if sudo npm install -g "$pkg"; then
-                install_ok=true
-            fi
-        fi
-    fi
-    
-    if [ "$install_ok" = false ]; then
-        log_error "Failed to install Google Jules CLI package."
-        exit 1
-    fi
-    
-    # If we installed to a local or custom path, link it to BIN_DIR
-    local npm_prefix
-    npm_prefix=$(npm config get prefix 2>/dev/null || echo "")
-    if [ -n "$npm_prefix" ] && [ -f "$npm_prefix/bin/jules" ]; then
-        ln -sf "$npm_prefix/bin/jules" "$BIN_DIR/jules"
-    fi
-    
-    log_info "${C_GREEN}✅ Google Jules CLI installation complete!${C_RESET}"
 }
 
 get_agy_box_release_info() {
@@ -2814,20 +2763,18 @@ fast_track_setup() {
         cheader=$(get_compact_header "Select tools to install (space to toggle)")
         local selected
         selected=$(gum choose --no-limit --header="$cheader" \
-            --selected="Google Antigravity,Antigravity IDE,Antigravity CLI (agy),Google Jules CLI" \
+            --selected="Google Antigravity,Antigravity IDE,Antigravity CLI (agy)" \
             "Google Antigravity" \
             "Antigravity IDE" \
             "Antigravity CLI (agy)" \
-            "Google Jules CLI" \
             "Antigravity SDK (Python)") || selected=""
     else
         echo "Select tools to install (comma-separated, e.g. 1,2):"
         echo "1) Google Antigravity"
         echo "2) Antigravity IDE"
         echo "3) Antigravity CLI (agy)"
-        echo "4) Google Jules CLI"
-        echo "5) Antigravity SDK (Python)"
-        read -r -p "Choice [1,2,3,4]: " nums < /dev/tty
+        echo "4) Antigravity SDK (Python)"
+        read -r -p "Choice [1,2,3]: " nums < /dev/tty
         local selected=""
         case "$nums" in
             *1*) selected="Google Antigravity" ;;
@@ -2839,10 +2786,7 @@ fast_track_setup() {
             *3*) selected="${selected:+$selected\n}Antigravity CLI" ;;
         esac
         case "$nums" in
-            *4*) selected="${selected:+$selected\n}Google Jules CLI" ;;
-        esac
-        case "$nums" in
-            *5*) selected="${selected:+$selected\n}Antigravity SDK" ;;
+            *4*) selected="${selected:+$selected\n}Antigravity SDK" ;;
         esac
     fi
 
@@ -2855,7 +2799,6 @@ fast_track_setup() {
     if echo "$selected" | grep -q "Google Antigravity"; then FAST_TRACK_PRODUCTS="antigravity"; fi
     if echo "$selected" | grep -q "IDE"; then FAST_TRACK_PRODUCTS="${FAST_TRACK_PRODUCTS:+$FAST_TRACK_PRODUCTS }ide"; fi
     if echo "$selected" | grep -q "CLI"; then FAST_TRACK_PRODUCTS="${FAST_TRACK_PRODUCTS:+$FAST_TRACK_PRODUCTS }cli"; fi
-    if echo "$selected" | grep -q "Jules"; then FAST_TRACK_PRODUCTS="${FAST_TRACK_PRODUCTS:+$FAST_TRACK_PRODUCTS }jules"; fi
     if echo "$selected" | grep -q "SDK"; then FAST_TRACK_PRODUCTS="${FAST_TRACK_PRODUCTS:+$FAST_TRACK_PRODUCTS }sdk"; fi
 
     # ── Step B: IDE install method (if IDE selected) ──
@@ -2957,7 +2900,6 @@ install_submenu() {
         "Antigravity IDE  →"
         "Install IDE Extensions (VS Code, JetBrains, Zed)  →"
         "Antigravity CLI (agy)  →"
-        "Google Jules CLI (npm)  →"
         "Antigravity SDK (Python)  →"
         "Antigravity Developer Sandbox (agy-box, containerized lab)  →"
     )
@@ -2970,16 +2912,15 @@ install_submenu() {
         clear || true
         echo "Select a tool to install:"
         for i in "${!options[@]}"; do echo "$((i+1))) ${options[$i]}"; done
-        read -r -p "Select tool [1-8]: " num < /dev/tty
+        read -r -p "Select tool [1-7]: " num < /dev/tty
         case "$num" in
             1) CHOICE="Back" ;;
             2) CHOICE="Google Antigravity" ;;
             3) CHOICE="Antigravity IDE" ;;
             4) CHOICE="Install IDE Extensions (VS Code, JetBrains, Zed)" ;;
             5) CHOICE="Antigravity CLI" ;;
-            6) CHOICE="Google Jules CLI" ;;
-            7) CHOICE="Antigravity SDK" ;;
-            8) CHOICE="Antigravity Developer Sandbox" ;;
+            6) CHOICE="Antigravity SDK" ;;
+            7) CHOICE="Antigravity Developer Sandbox" ;;
             *) CHOICE="Back" ;;
         esac
     fi
@@ -2990,7 +2931,6 @@ install_submenu() {
         *"IDE Extensions"*|*"Extension"*) choice="ide_extensions_menu" ;;
         *"Antigravity IDE"*|*"IDE"*) choice="ide_menu" ;;
         *"CLI"*) choice="cli_menu" ;;
-        *"Jules"*) choice="jules_menu" ;;
         *"SDK"*) choice="sdk_menu" ;;
         *"Sandbox"*|*"agy-box"*) choice="agy_box" ;;
         *) choice="back" ;;
@@ -3144,7 +3084,6 @@ post_install_menu() {
             launch_cmd="agy"
         fi
     fi
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then done_msg="${done_msg}\nJules: latest installed"; fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then done_msg="${done_msg}\nSDK:  v${DEFAULT_SDK_VERSION} installed"; fi
     done_msg="${done_msg}\nLaunch: ${launch_cmd}"
 
@@ -3469,38 +3408,6 @@ choose_sdk_version() {
     esac
 }
 
-choose_jules_version() {
-    clear || true
-    local options=(
-        "Back"
-        "latest (Latest / Default)"
-    )
-    if command -v gum >/dev/null 2>&1; then
-        local cheader
-        cheader=$(get_compact_header "Select Jules CLI version")
-        CHOICE=$(gum choose --header="$cheader" "${options[@]}") || CHOICE="Back"
-    else
-        clear || true
-        echo "Select Jules CLI version:"
-        for i in "${!options[@]}"; do echo "$((i+1))) ${options[$i]}"; done
-        read -r -p "Select option [1-2]: " num < /dev/tty
-        case "$num" in
-            1) CHOICE="Back" ;;
-            2) CHOICE="latest" ;;
-            *) CHOICE="Back" ;;
-        esac
-    fi
-    
-    case "$CHOICE" in
-        "Back"*) choice="back" ;;
-        *)
-            local selected_ver
-            selected_ver=$(echo "$CHOICE" | awk '{print $1}')
-            choice="jules:$selected_ver"
-            ;;
-    esac
-}
-
 # ── Mock actions for sandbox mode ───────────────────────────────
 run_mock_action() {
     local action="$1"
@@ -3561,9 +3468,6 @@ run_mock_action() {
             if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then
                 run_cmd_ui "Installing Antigravity CLI (v${DEFAULT_CLI_VERSION})..." sleep 1
             fi
-            if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then
-                run_cmd_ui "Installing Google Jules CLI (latest) via npm..." sleep 1
-            fi
             if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then
                 run_cmd_ui "Installing Antigravity SDK (v${DEFAULT_SDK_VERSION}) via pip..." sleep 1
             fi
@@ -3580,7 +3484,6 @@ run_mock_action() {
                 fi
             fi
             if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then done_msg="${done_msg}\nCLI:  v${DEFAULT_CLI_VERSION} installed"; fi
-            if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then done_msg="${done_msg}\nJules CLI: latest installed"; fi
             if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then done_msg="${done_msg}\nSDK:  v${DEFAULT_SDK_VERSION} installed"; fi
             done_msg="${done_msg}\nLaunch: ${mock_bin_name}"
             if command -v gum >/dev/null 2>&1; then
@@ -3589,7 +3492,7 @@ run_mock_action() {
                 log_info "${C_GREEN}${C_BOLD}${done_msg}${C_RESET}"
             fi
             ;;
-        antigravity*|brew|repo|binary*|cli*|sdk*|jules*)
+        antigravity*|brew|repo|binary*|cli*|sdk*)
             local method="Homebrew"
             local product="Google Antigravity IDE"
             local version=""
@@ -3610,9 +3513,6 @@ run_mock_action() {
             elif [[ "$action" == "cli"* ]]; then
                 method="Antigravity CLI"
                 product="Antigravity CLI (agy)"
-            elif [[ "$action" == "jules"* ]]; then
-                method="Google Jules CLI"
-                product="Google Jules CLI (NPM)"
             elif [[ "$action" == "sdk"* ]]; then
                 method="Antigravity SDK"
                 product="Antigravity SDK (Python)"
@@ -3637,15 +3537,6 @@ run_mock_action() {
                 echo ""
                 log_info "${C_GREEN}${C_BOLD}🎉 Mock Installation Complete!${C_RESET}"
                 log_info "  ${C_CYAN}▸${C_RESET} Verify:    ${C_BOLD}python3 -c \"import google.antigravity\"${C_RESET}"
-                return
-            fi
-
-            if [[ "$action" == "jules"* ]]; then
-                run_cmd_ui "Connecting to NPM registry..." sleep 1
-                run_cmd_ui "Installing package '@google/jules'..." sleep 1.5
-                echo ""
-                log_info "${C_GREEN}${C_BOLD}🎉 Mock Installation Complete!${C_RESET}"
-                log_info "  ${C_CYAN}▸${C_RESET} Verify:    ${C_BOLD}jules --help${C_RESET}"
                 return
             fi
 
@@ -3768,7 +3659,7 @@ do_health_check() {
         desktop_installed=1
     fi
 
-    # 2. Antigravity CLI, Python SDK, Google Jules CLI & agy-box Sandbox
+    # 2. Antigravity CLI, Python SDK & agy-box Sandbox
     if command -v agy >/dev/null 2>&1; then
         check_status "Antigravity CLI found in PATH ($(command -v agy)${cli_ver:+, v$cli_ver})" "true"
         headless_installed=1
@@ -3788,16 +3679,6 @@ do_health_check() {
     elif [ -x "$BIN_DIR/agy-box-manager" ]; then
         check_status "Antigravity Sandbox (agy-box-manager) found ($BIN_DIR/agy-box-manager)" "true"
         headless_installed=1
-    fi
-
-    if command -v jules >/dev/null 2>&1; then
-        if [ "$JSON_OUT" -eq 0 ] && [ "$QUIET" -eq 0 ]; then
-            echo -e "  ${C_GREEN}✅ Google Jules CLI found in PATH ($(command -v jules))${C_RESET}"
-        fi
-    elif [ -x "$BIN_DIR/jules" ]; then
-        if [ "$JSON_OUT" -eq 0 ] && [ "$QUIET" -eq 0 ]; then
-            echo -e "  ${C_GREEN}✅ Google Jules CLI found ($BIN_DIR/jules)${C_RESET}"
-        fi
     fi
 
     # If neither Desktop nor Headless products are present, flag missing installation
@@ -3880,7 +3761,6 @@ print_usage() {
     echo "  --install-binary  Headless Official Binary install (Google Antigravity)"
     echo "  --install-ide     Headless Official Binary install (Antigravity IDE)"
     echo "  --install-cli     Headless Antigravity CLI install"
-    echo "  --install-jules   Headless Google Jules CLI install"
     echo "  --install-sdk     Headless Antigravity Python SDK install"
     echo "  --install-sandbox    Headless Antigravity Developer Sandbox (agy-box) install"
     echo "  --install-agy-box    Headless Antigravity Developer Sandbox (agy-box) install"
@@ -3888,7 +3768,7 @@ print_usage() {
     echo "  --install-jetbrains  Headless JetBrains Antigravity plugin install"
     echo "  --install-zed        Headless Zed Antigravity extension configuration"
     echo "  --install-extensions Headless install of extensions for all detected IDEs"
-    echo "  --fast-track         Headless lab setup (IDE + CLI + Jules)"
+    echo "  --fast-track         Headless lab setup (IDE + CLI)"
     echo "  --remove             Uninstall Antigravity"
     echo "  --demo-ui            Test and view the UI layout without modifying the system"
     echo "  --json               Output machine-readable JSON at end (disables prompts)"
@@ -3912,7 +3792,6 @@ for arg in "$@"; do
         --install-binary|--install-tarball) ACTION="binary"; AUTO=1 ;;
         --install-ide) ACTION="ide_binary"; AUTO=1 ;;
         --install-cli) ACTION="cli"; AUTO=1 ;;
-        --install-jules) ACTION="jules"; AUTO=1 ;;
         --install-sdk) ACTION="sdk"; AUTO=1 ;;
         --install-vscode|--install-extension) ACTION="vscode_ext"; AUTO=1 ;;
         --install-jetbrains) ACTION="jetbrains_ext"; AUTO=1 ;;
@@ -4039,7 +3918,6 @@ do_fast_track_install() {
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "antigravity"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "ide"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then total=$((total+1)); fi
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then total=$((total+1)); fi
 
     log_info "${C_MAG}🎓 Starting setup — installing ${total} tool(s)...${C_RESET}"
@@ -4073,14 +3951,6 @@ do_fast_track_install() {
         echo ""
     fi
 
-    # Install Jules (if selected)
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then
-        step=$((step+1))
-        log_info "${C_BOLD}Step ${step}/${total}: Installing Google Jules CLI...${C_RESET}"
-        install_jules
-        echo ""
-    fi
-
     # Install SDK (if selected)
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then
         step=$((step+1))
@@ -4104,7 +3974,6 @@ do_fast_track_install() {
         fi
     fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then done_msg="${done_msg}\nCLI:  v${DEFAULT_CLI_VERSION} installed"; fi
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then done_msg="${done_msg}\nJules CLI: latest installed"; fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then done_msg="${done_msg}\nSDK:  v${DEFAULT_SDK_VERSION} installed"; fi
     done_msg="${done_msg}\nLaunch: ${mock_bin_name}"
 
@@ -4186,13 +4055,6 @@ start_sandbox_mode() {
                         done
                     elif [ "$choice" = "cli_menu" ]; then
                         choose_cli_version
-                        if [ "$choice" = "back" ]; then
-                            choice="back"
-                            continue
-                        fi
-                        in_install=false
-                    elif [ "$choice" = "jules_menu" ]; then
-                        choose_jules_version
                         if [ "$choice" = "back" ]; then
                             choice="back"
                             continue
@@ -4299,13 +4161,6 @@ run_interactive() {
                             continue
                         fi
                         in_install=false
-                    elif [ "$choice" = "jules_menu" ]; then
-                        choose_jules_version
-                        if [ "$choice" = "back" ]; then
-                            choice="back"
-                            continue
-                        fi
-                        in_install=false
                     elif [ "$choice" = "sdk_menu" ]; then
                         choose_sdk_version
                         if [ "$choice" = "back" ]; then
@@ -4350,15 +4205,6 @@ run_interactive() {
                         selected_version=$(echo "$choice" | cut -d':' -f2)
                         FAST_TRACK_PRODUCTS="cli"
                         install_cli "$selected_version"
-                        save_manager_locally
-                        post_install_menu
-                        break
-                        ;;
-                    jules:*)
-                        local selected_version
-                        selected_version=$(echo "$choice" | cut -d':' -f2)
-                        FAST_TRACK_PRODUCTS="jules"
-                        install_jules "$selected_version"
                         save_manager_locally
                         post_install_menu
                         break
@@ -4434,7 +4280,7 @@ case "$ACTION" in
         else do_install_binary "antigravity"; save_manager_locally
         fi ;;
     fast_track)
-        FAST_TRACK_PRODUCTS="antigravity ide cli jules"
+        FAST_TRACK_PRODUCTS="antigravity ide cli"
         case "$RECOMMENDED" in 1) FAST_TRACK_METHOD="brew" ;; 2) FAST_TRACK_METHOD="repo" ;; *) FAST_TRACK_METHOD="binary" ;; esac
         do_fast_track_install ;;
     brew) install_brew "antigravity"; save_manager_locally ;;
@@ -4442,7 +4288,6 @@ case "$ACTION" in
     binary) do_install_binary "antigravity"; save_manager_locally ;;
     ide_binary) do_install_binary "ide"; save_manager_locally ;;
     cli) install_cli; save_manager_locally ;;
-    jules) install_jules; save_manager_locally ;;
     sdk) install_sdk; save_manager_locally ;;
     vscode_ext) install_vscode_ext; save_manager_locally ;;
     jetbrains_ext) install_jetbrains_ext; save_manager_locally ;;
