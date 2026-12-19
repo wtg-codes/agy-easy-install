@@ -61,7 +61,7 @@ do_health_check() {
         desktop_installed=1
     fi
 
-    # 2. Antigravity CLI, Python SDK, Google Jules CLI & agy-box Sandbox
+    # 2. Antigravity CLI, Python SDK & agy-box Sandbox
     if command -v agy >/dev/null 2>&1; then
         check_status "Antigravity CLI found in PATH ($(command -v agy)${cli_ver:+, v$cli_ver})" "true"
         headless_installed=1
@@ -81,16 +81,6 @@ do_health_check() {
     elif [ -x "$BIN_DIR/agy-box-manager" ]; then
         check_status "Antigravity Sandbox (agy-box-manager) found ($BIN_DIR/agy-box-manager)" "true"
         headless_installed=1
-    fi
-
-    if command -v jules >/dev/null 2>&1; then
-        if [ "$JSON_OUT" -eq 0 ] && [ "$QUIET" -eq 0 ]; then
-            echo -e "  ${C_GREEN}✅ Google Jules CLI found in PATH ($(command -v jules))${C_RESET}"
-        fi
-    elif [ -x "$BIN_DIR/jules" ]; then
-        if [ "$JSON_OUT" -eq 0 ] && [ "$QUIET" -eq 0 ]; then
-            echo -e "  ${C_GREEN}✅ Google Jules CLI found ($BIN_DIR/jules)${C_RESET}"
-        fi
     fi
 
     # If neither Desktop nor Headless products are present, flag missing installation

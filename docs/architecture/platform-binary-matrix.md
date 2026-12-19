@@ -19,7 +19,6 @@ This document serves as the unified source of truth for all products installed v
 | **Antigravity CLI** (`agy`) | **Linux / macOS / WSL2** | `1.3.3` | Direct Download | `~/.local/bin/agy` | Standalone executable | `~/.config/antigravity-cli/`<br>`~/.gemini/antigravity-cli/settings.json` (holds MCP state) |
 | | **Windows (Native)** | `1.3.3` | Direct Download | `C:\Users\<user>\.local\bin\agy.exe` | Standalone executable | `C:\Users\<user>\.config\antigravity-cli/`<br>`C:\Users\<user>\.gemini\antigravity-cli\settings.json` |
 | **Antigravity SDK** | **All Platforms** | `0.1.21` | Python package (`pip`) | N/A | Target Python's `site-packages/` or active virtualenv | Determined by host Python environment |
-| **Jules CLI** (`jules`) | **All Platforms** | `latest` | Node package (`npm`) | `~/.local/bin/jules` or system global node path | Local or global `node_modules` | `~/.config/jules-cli/`<br>`~/.gemini/jules/` |
 | **agy-box Sandbox** (`agy-box`) | **Linux (amd64 / arm64) / WSL2** | `v0.6.0` | Distrobox / OCI Container | `~/.local/bin/agy-box-manager` | Distrobox container named `agy-box`<br>Image: `ghcr.io/wtg-codes/agy-box:v0.6.0` (`:latest`) | `~/.config/distrobox/`<br>Container home: `~/.config/agy-box/home/` |
 
 ---
@@ -41,12 +40,7 @@ This document serves as the unified source of truth for all products installed v
 *   **Gemini Settings Integration:**
     *   `~/.gemini/antigravity-cli/settings.json` contains the credentials, tokens, application defaults (ADC), and configured local/remote MCP server mappings.
 
-### C. Jules CLI (`jules`)
-*   **Environment Check:**
-    *   Requires Node.js >= 18 and NPM. If absent, the manager offers to bootstrap Node.js.
-    *   Symlinked into `~/.local/bin/jules` to ensure it is executable without adding additional global NPM directories to the shell PATH.
-
-### D. agy-box Sandbox (`agy-box`)
+### C. agy-box Sandbox (`agy-box`)
 *   **Virtual Machine Integration (macOS & Windows WSL2):**
     *   On macOS, container runtimes run inside a hypervisor VM (e.g. `colima` or `podman machine`).
     *   On Windows, WSL2 acts as the VM layer.
@@ -108,5 +102,5 @@ Since `agy-box` is compiled as a standard OCI-compliant multi-arch container ima
 *   **Web-based IDE Cloud Services (GitHub Codespaces, Coder, Gitpod):**
     *   `ghcr.io/wtg-codes/agy-box:latest` can serve as the default devcontainer configuration base image.
     *   When you launch a GitHub Codespace, it spins up this container on a cloud node, launching a browser-accessible IDE with all CLI and SDK toolchains pre-installed and authenticated via GitHub SSO.
-*   **Jules VM Sandbox Parity:**
-    *   The `agy-box` container image can be loaded directly inside the secure ephemeral VMs used by Jules for task execution. This guarantees 100% environment parity between the developer's local environment and the agent's cloud container.
+*   **Headless CI / Ephemeral VM Parity:**
+    *   The `agy-box` container image can be loaded directly inside ephemeral CI or cloud VMs for task execution. This guarantees 100% environment parity between the developer's local environment and automated containers.

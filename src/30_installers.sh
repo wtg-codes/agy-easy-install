@@ -660,10 +660,7 @@ do_remove() {
     uninstall_agy_box || true
 
     # Remove CLI and other shared files
-    rm -f "$BIN_DIR/agy" "$BIN_DIR/jules"
-    if command -v npm >/dev/null 2>&1; then
-        npm uninstall -g @google/jules >/dev/null 2>&1 || sudo npm uninstall -g @google/jules >/dev/null 2>&1 || true
-    fi
+    rm -f "$BIN_DIR/agy"
 
     # Remove Google Antigravity (Binary/Tarball)
     rm -rf "$APP_DIR" "$BIN_DIR/antigravity" "$DESKTOP_FILE_SYS" "$DESKTOP_FILE_USER" \
@@ -1043,7 +1040,7 @@ ensure_node() {
         return 0
     fi
     
-    log_warn "Node.js & NPM are required to install Jules CLI."
+    log_warn "Node.js & NPM are required for NPM-based tools."
     local install_now=true
     if [ "$AUTO" -eq 0 ] && command -v gum >/dev/null 2>&1; then
         if ! gum confirm "Would you like the installer to set up Node.js and NPM now?"; then
@@ -1057,7 +1054,7 @@ ensure_node() {
     fi
     
     if [ "$install_now" = false ]; then
-        log_error "Node.js installation declined. Cannot proceed with Jules CLI installation."
+        log_error "Node.js installation declined. Cannot proceed with NPM installation."
         exit 1
     fi
     
@@ -1180,53 +1177,6 @@ ensure_node() {
     fi
     
     log_info "${C_GREEN}✅ Standalone Node.js and NPM setup complete!${C_RESET}"
-}
-
-install_jules() {
-    local target_version="${1:-$DEFAULT_JULES_VERSION}"
-    JSON_METHOD="jules"
-    log_info "${C_MAG}🚀 Installing Google Jules CLI...${C_RESET}"
-    
-    ensure_node
-    
-    local pkg="@google/jules"
-    if [ -n "$target_version" ] && [ "$target_version" != "latest" ]; then
-        pkg="@google/jules@$target_version"
-    fi
-    
-    log_info "${C_BLUE}📦 Installing package '$pkg' via npm...${C_RESET}"
-    
-    local install_ok=false
-    if [ "$JSON_OUT" -eq 1 ] || [ "$QUIET" -eq 1 ]; then
-        if run_cmd npm install -g "$pkg" 2>/dev/null; then
-            install_ok=true
-        elif command -v sudo >/dev/null 2>&1 && run_cmd sudo npm install -g "$pkg"; then
-            install_ok=true
-        fi
-    else
-        if npm install -g "$pkg"; then
-            install_ok=true
-        elif command -v sudo >/dev/null 2>&1; then
-            log_warn "Permission denied. Retrying with sudo..."
-            if sudo npm install -g "$pkg"; then
-                install_ok=true
-            fi
-        fi
-    fi
-    
-    if [ "$install_ok" = false ]; then
-        log_error "Failed to install Google Jules CLI package."
-        exit 1
-    fi
-    
-    # If we installed to a local or custom path, link it to BIN_DIR
-    local npm_prefix
-    npm_prefix=$(npm config get prefix 2>/dev/null || echo "")
-    if [ -n "$npm_prefix" ] && [ -f "$npm_prefix/bin/jules" ]; then
-        ln -sf "$npm_prefix/bin/jules" "$BIN_DIR/jules"
-    fi
-    
-    log_info "${C_GREEN}✅ Google Jules CLI installation complete!${C_RESET}"
 }
 
 get_agy_box_release_info() {

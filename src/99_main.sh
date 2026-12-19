@@ -8,7 +8,6 @@ print_usage() {
     echo "  --install-binary  Headless Official Binary install (Google Antigravity)"
     echo "  --install-ide     Headless Official Binary install (Antigravity IDE)"
     echo "  --install-cli     Headless Antigravity CLI install"
-    echo "  --install-jules   Headless Google Jules CLI install"
     echo "  --install-sdk     Headless Antigravity Python SDK install"
     echo "  --install-sandbox    Headless Antigravity Developer Sandbox (agy-box) install"
     echo "  --install-agy-box    Headless Antigravity Developer Sandbox (agy-box) install"
@@ -16,7 +15,7 @@ print_usage() {
     echo "  --install-jetbrains  Headless JetBrains Antigravity plugin install"
     echo "  --install-zed        Headless Zed Antigravity extension configuration"
     echo "  --install-extensions Headless install of extensions for all detected IDEs"
-    echo "  --fast-track         Headless lab setup (IDE + CLI + Jules)"
+    echo "  --fast-track         Headless lab setup (IDE + CLI)"
     echo "  --remove             Uninstall Antigravity"
     echo "  --demo-ui            Test and view the UI layout without modifying the system"
     echo "  --json               Output machine-readable JSON at end (disables prompts)"
@@ -40,7 +39,6 @@ for arg in "$@"; do
         --install-binary|--install-tarball) ACTION="binary"; AUTO=1 ;;
         --install-ide) ACTION="ide_binary"; AUTO=1 ;;
         --install-cli) ACTION="cli"; AUTO=1 ;;
-        --install-jules) ACTION="jules"; AUTO=1 ;;
         --install-sdk) ACTION="sdk"; AUTO=1 ;;
         --install-vscode|--install-extension) ACTION="vscode_ext"; AUTO=1 ;;
         --install-jetbrains) ACTION="jetbrains_ext"; AUTO=1 ;;
@@ -167,7 +165,6 @@ do_fast_track_install() {
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "antigravity"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "ide"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then total=$((total+1)); fi
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then total=$((total+1)); fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then total=$((total+1)); fi
 
     log_info "${C_MAG}🎓 Starting setup — installing ${total} tool(s)...${C_RESET}"
@@ -201,14 +198,6 @@ do_fast_track_install() {
         echo ""
     fi
 
-    # Install Jules (if selected)
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then
-        step=$((step+1))
-        log_info "${C_BOLD}Step ${step}/${total}: Installing Google Jules CLI...${C_RESET}"
-        install_jules
-        echo ""
-    fi
-
     # Install SDK (if selected)
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then
         step=$((step+1))
@@ -232,7 +221,6 @@ do_fast_track_install() {
         fi
     fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "cli"; then done_msg="${done_msg}\nCLI:  v${DEFAULT_CLI_VERSION} installed"; fi
-    if echo "$FAST_TRACK_PRODUCTS" | grep -q "jules"; then done_msg="${done_msg}\nJules CLI: latest installed"; fi
     if echo "$FAST_TRACK_PRODUCTS" | grep -q "sdk"; then done_msg="${done_msg}\nSDK:  v${DEFAULT_SDK_VERSION} installed"; fi
     done_msg="${done_msg}\nLaunch: ${mock_bin_name}"
 
@@ -314,13 +302,6 @@ start_sandbox_mode() {
                         done
                     elif [ "$choice" = "cli_menu" ]; then
                         choose_cli_version
-                        if [ "$choice" = "back" ]; then
-                            choice="back"
-                            continue
-                        fi
-                        in_install=false
-                    elif [ "$choice" = "jules_menu" ]; then
-                        choose_jules_version
                         if [ "$choice" = "back" ]; then
                             choice="back"
                             continue
@@ -427,13 +408,6 @@ run_interactive() {
                             continue
                         fi
                         in_install=false
-                    elif [ "$choice" = "jules_menu" ]; then
-                        choose_jules_version
-                        if [ "$choice" = "back" ]; then
-                            choice="back"
-                            continue
-                        fi
-                        in_install=false
                     elif [ "$choice" = "sdk_menu" ]; then
                         choose_sdk_version
                         if [ "$choice" = "back" ]; then
@@ -478,15 +452,6 @@ run_interactive() {
                         selected_version=$(echo "$choice" | cut -d':' -f2)
                         FAST_TRACK_PRODUCTS="cli"
                         install_cli "$selected_version"
-                        save_manager_locally
-                        post_install_menu
-                        break
-                        ;;
-                    jules:*)
-                        local selected_version
-                        selected_version=$(echo "$choice" | cut -d':' -f2)
-                        FAST_TRACK_PRODUCTS="jules"
-                        install_jules "$selected_version"
                         save_manager_locally
                         post_install_menu
                         break
@@ -562,7 +527,7 @@ case "$ACTION" in
         else do_install_binary "antigravity"; save_manager_locally
         fi ;;
     fast_track)
-        FAST_TRACK_PRODUCTS="antigravity ide cli jules"
+        FAST_TRACK_PRODUCTS="antigravity ide cli"
         case "$RECOMMENDED" in 1) FAST_TRACK_METHOD="brew" ;; 2) FAST_TRACK_METHOD="repo" ;; *) FAST_TRACK_METHOD="binary" ;; esac
         do_fast_track_install ;;
     brew) install_brew "antigravity"; save_manager_locally ;;
@@ -570,7 +535,6 @@ case "$ACTION" in
     binary) do_install_binary "antigravity"; save_manager_locally ;;
     ide_binary) do_install_binary "ide"; save_manager_locally ;;
     cli) install_cli; save_manager_locally ;;
-    jules) install_jules; save_manager_locally ;;
     sdk) install_sdk; save_manager_locally ;;
     vscode_ext) install_vscode_ext; save_manager_locally ;;
     jetbrains_ext) install_jetbrains_ext; save_manager_locally ;;

@@ -68,7 +68,6 @@ bash antigravity-manager.sh --install-binary    # Headless Google Antigravity Hu
 bash antigravity-manager.sh --install-ide       # Headless Antigravity IDE 2.x install
 bash antigravity-manager.sh --install-cli       # Headless Antigravity CLI install
 bash antigravity-manager.sh --install-sdk       # Headless Antigravity Python SDK install
-bash antigravity-manager.sh --install-jules     # Headless Google Jules CLI install
 bash antigravity-manager.sh --install-sandbox   # Headless agy-box sandbox container install
 bash antigravity-manager.sh --install-vscode    # Headless VS Code / VSCodium extension install
 bash antigravity-manager.sh --install-jetbrains # Headless JetBrains Antigravity plugin install
