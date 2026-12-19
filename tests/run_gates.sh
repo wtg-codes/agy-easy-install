@@ -113,8 +113,8 @@ gate_3() {
     local NIGHTLY=".github/workflows/nightly-update.yml"
 
     # Action versions (accepts v4/v5 tags or full 40-char SHA pins with # v4 / # v5 comments)
-    check "3.G1  checkout@v4"                  "grep -qE 'actions/checkout@(v4|[0-9a-f]{40}[[:space:]]+# v4)' $NIGHTLY"
-    check "3.G2  setup-python@v5"              "grep -qE 'actions/setup-python@(v5|[0-9a-f]{40}[[:space:]]+# v5)' $NIGHTLY"
+    check "3.G1  checkout@v7"                  "grep -qE 'actions/checkout@(v7|[0-9a-f]{40}[[:space:]]+# v7)' $NIGHTLY"
+    check "3.G2  setup-python@v7"              "grep -qE 'actions/setup-python@(v7|[0-9a-f]{40}[[:space:]]+# v7)' $NIGHTLY"
 
     # Pipeline features
     check "3.G3  requirements.txt used"        "grep -q 'requirements.txt' $NIGHTLY"
