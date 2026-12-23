@@ -14,9 +14,9 @@ C_RESET='\033[0m'
 
 # Configuration
 SCRIPT_VERSION="0.3.8"
-DEFAULT_AGY_VERSION="2.42.0"
+DEFAULT_AGY_VERSION="2.43.0"
 DEFAULT_IDE_VERSION="2.10.0"
-DEFAULT_CLI_VERSION="1.6.1"
+DEFAULT_CLI_VERSION="1.6.2"
 DEFAULT_SDK_VERSION="0.1.24"
 DEFAULT_AGY_BOX_VERSION="v0.8.0"
 DEFAULT_AGY_BOX_SHA256="7f4d64913cb9bb68000f549bdf8afcc21c9fdeb9dd77eec9926faa1fd086ae5b"
@@ -53,18 +53,18 @@ WIN_ARM64_URL="https://edgedl.me.gvt1.com/edgedl/release2/j0qc3/antigravity/stab
 : "$LINUX_X64_SHA256" "$LINUX_X64_URL" "$LINUX_ARM64_SHA256" "$LINUX_ARM64_URL" "$MAC_X64_SHA256" "$MAC_X64_URL" "$MAC_ARM64_SHA256" "$MAC_ARM64_URL" "$WIN_X64_SHA256" "$WIN_X64_URL" "$WIN_ARM64_SHA256" "$WIN_ARM64_URL"
 
 # Google Antigravity Fallbacks
-AGY_LINUX_X64_SHA256="3d676365baf5620584ddd81e14f25b62d6886f8dd75305ec06d2827cbf8987b2"
-AGY_LINUX_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-x64/Antigravity.tar.gz"
-AGY_LINUX_ARM64_SHA256="0c1208bbbdaec55b5df080f0964d0ad9175d13e3d70def82fe4858d549d89175"
-AGY_LINUX_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/linux-arm/Antigravity.tar.gz"
-AGY_MAC_X64_SHA256="fce6ba76a26e2352b6da336230dc36f7cb482d564430c6422f9aa411d98337ad"
-AGY_MAC_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/darwin-x64/Antigravity.dmg"
-AGY_MAC_ARM64_SHA256="b09381027574fc6a62a7fe1c4ea626007212fbe8084797116469e3c7701f1f58"
-AGY_MAC_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/darwin-arm/Antigravity.dmg"
-AGY_WIN_X64_SHA256="6f166f858139d01d7bcc1bd42a495e0279dcca3837d1bee5853347f22798e587"
-AGY_WIN_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/windows-x64/Antigravity-x64.exe"
-AGY_WIN_ARM64_SHA256="b8cb476611db813ead2a020ea6fedc20315ae1965c23992fff70f427e1f357cb"
-AGY_WIN_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.42.0-6194469217894400/windows-arm/Antigravity-arm64.exe"
+AGY_LINUX_X64_SHA256="33bbb3033bc1eb97157d122200b7a6bfdf0b5fc50e0e55c5a3eca4b197f3b1f6"
+AGY_LINUX_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/linux-x64/Antigravity.tar.gz"
+AGY_LINUX_ARM64_SHA256="0bc36375fb24025f8391bd65de7789f9c0a28c26f5f80572a5052e6cbb36a7b4"
+AGY_LINUX_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/linux-arm/Antigravity.tar.gz"
+AGY_MAC_X64_SHA256="5677ffefbd6bf7b12f14b5904e6188111daee851783041edd24d526caf27f3d8"
+AGY_MAC_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/darwin-x64/Antigravity.dmg"
+AGY_MAC_ARM64_SHA256="a24e54fa1ba4e6ec61171ce5f3c010fd94591726ea75ab610c136b10f611098d"
+AGY_MAC_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/darwin-arm/Antigravity.dmg"
+AGY_WIN_X64_SHA256="828623bfa7abcf536e19dfc695cc586e05b50552138cc5b2c9ea1f2bc6f5c3b8"
+AGY_WIN_X64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/windows-x64/Antigravity-x64.exe"
+AGY_WIN_ARM64_SHA256="590ea802d9475ff0e2cd378b2d06689e9796cbc5732dccb8f836f207e9213880"
+AGY_WIN_ARM64_URL="https://storage.googleapis.com/antigravity-public/antigravity-hub/2.43.0-5263520628080640/windows-arm/Antigravity-arm64.exe"
 
 # IDE Fallbacks
 IDE_LINUX_X64_SHA256="f95d60362a342e7a19186825b4dde57d5031eb9d1c820519a967ed2fc824d09d"
